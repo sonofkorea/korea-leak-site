@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>페이지를 찾을 수 없습니다 | 한국누수설비</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#06131b">
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 2rem 1.25rem;
+      background:
+        radial-gradient(600px 320px at 80% 0%, rgba(42, 212, 234, .22), transparent 60%),
+        #06131b;
+      color: #f4fbfc;
+      font-family: Pretendard, "Apple SD Gothic Neo", "Noto Sans CJK KR", "NanumGothic", "Malgun Gothic", sans-serif;
+      word-break: keep-all;
+    }
+    main { width: min(36rem, 100%); }
+    p { line-height: 1.7; }
+    .kicker { margin: 0 0 .5rem; color: #f2d2a8; font-weight: 700; letter-spacing: .08em; }
+    h1 { margin: 0 0 .75rem; font-size: clamp(2.4rem, 8vw, 4.2rem); letter-spacing: -.04em; line-height: 1.15; }
+    .lead { margin: 0 0 1.5rem; color: #d5e4ea; }
+    .row { display: flex; flex-wrap: wrap; gap: .75rem; }
+    a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 0 1.1rem;
+      border-radius: 999px;
+      font-weight: 800;
+      text-decoration: none;
+    }
+    .go { background: #2ad4ea; color: #042028; }
+    .call { border: 1px solid rgba(255,255,255,.3); color: #f4fbfc; }
+    a:focus-visible { outline: 2px solid #7af0ff; outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="kicker">한국누수설비</p>
+    <h1>없는 주소입니다.</h1>
+    <p class="lead">요청한 페이지가 없습니다. 처음 화면으로 돌아가거나 전화로 문의해 주세요.</p>
+    <div class="row">
+      <a class="go" id="home" href="/">처음으로</a>
+      <a class="call" href="tel:+821037603837">010-3760-3837</a>
+    </div>
+  </main>
+  <script>
+    if (location.protocol === "file:" || /\/404\.html$/.test(location.pathname)) {
+      document.getElementById("home").setAttribute("href", "index.html");
+    }
+  </script>
+</body>
+</html>

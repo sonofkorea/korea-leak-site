@@ -1,0 +1,17 @@
+{
+  "name": "한국누수설비",
+  "short_name": "한국누수설비",
+  "lang": "ko",
+  "start_url": "./",
+  "display": "browser",
+  "background_color": "#06131b",
+  "theme_color": "#06131b",
+  "icons": [
+    {
+      "src": "assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
