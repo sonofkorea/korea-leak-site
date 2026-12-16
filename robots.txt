@@ -1,2 +1,48 @@
+# 모든 검색·답변 엔진 수집 허용
 User-agent: *
 Allow: /
+
+# Google
+User-agent: Googlebot
+Allow: /
+
+User-agent: Googlebot-Image
+Allow: /
+
+# Google AI (Gemini·AI Overviews 학습/활용)
+User-agent: Google-Extended
+Allow: /
+
+# Naver
+User-agent: Yeti
+Allow: /
+
+# OpenAI (학습 / 검색 색인 / 사용자 요청 방문)
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+# Perplexity
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
+
+# Anthropic
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+# Microsoft Bing (ChatGPT 검색·Copilot 이 참고)
+User-agent: Bingbot
+Allow: /
+
+Sitemap: https://sonofkorea.github.io/korea-leak-site/sitemap.xml

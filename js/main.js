@@ -1,127 +1,154 @@
+/* Apple-style 원페이지 템플릿 스크립트 (외부 라이브러리 없음)
+   - 스크롤 연동 효과는 requestAnimationFrame 으로 한 프레임에 한 번만 계산
+   - 등장 효과는 IntersectionObserver
+   - prefers-reduced-motion 이면 스크롤 연동 효과를 끄고 정적으로 보여줌 */
 (function () {
-  var root = document.documentElement;
-  var nav = document.querySelector(".nav");
-  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  'use strict';
 
-  function setNavH() {
-    if (!nav) return;
-    root.style.setProperty("--nav-h", nav.offsetHeight + "px");
-  }
+  var reduceMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var mobileMQ = window.matchMedia('(max-width: 734px)');
+  var reduce = reduceMQ.matches;
+  var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
 
-  setNavH();
-  window.addEventListener("resize", setNavH, { passive: true });
+  /* 1) 헤드라인 줄 마스크 등장 */
+  requestAnimationFrame(function () {
+    setTimeout(function () { document.documentElement.classList.add('is-ready'); document.body.classList.add('is-ready'); }, 80);
+  });
 
-  var reveals = document.querySelectorAll(".reveal");
-  if (reduce || !("IntersectionObserver" in window)) {
-    reveals.forEach(function (el) {
-      el.classList.add("is-in");
-    });
+  /* 2) 등장 효과 (IntersectionObserver), 같은 묶음 안에서는 차례로 */
+  var reveals = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+  reveals.forEach(function (el) {
+    var sibs = Array.prototype.filter.call(el.parentElement.children, function (c) { return c.classList.contains('reveal'); });
+    var i = sibs.indexOf(el);
+    if (i > 0) el.style.setProperty('--d', Math.min(i * 0.09, 0.45) + 's');
+  });
+  if ('IntersectionObserver' in window && !reduce) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+      });
+    }, { rootMargin: '0px 0px -12% 0px', threshold: 0.08 });
+    reveals.forEach(function (el) { io.observe(el); });
   } else {
-    var io = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (entry) {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.add("is-in");
-          io.unobserve(entry.target);
-        });
-      },
-      { threshold: 0.16, rootMargin: "0px 0px -8% 0px" }
-    );
-    reveals.forEach(function (el) {
-      io.observe(el);
-    });
+    reveals.forEach(function (el) { el.classList.add('is-in'); });
   }
 
-  var sections = Array.prototype.slice.call(document.querySelectorAll("main section[id]"));
-  var links = Array.prototype.slice.call(document.querySelectorAll(".nav__links a[href^='#']"));
-
-  function setCurrent(id) {
-    links.forEach(function (a) {
-      if (a.getAttribute("href") === "#" + id) a.setAttribute("aria-current", "true");
-      else a.removeAttribute("aria-current");
+  /* 3) 선언 문구: 단어 단위로 나누기 */
+  var wordEls = [];
+  document.querySelectorAll('[data-words]').forEach(function (p) {
+    var words = p.textContent.trim().split(/\s+/);
+    p.textContent = '';
+    words.forEach(function (w, i) {
+      var s = document.createElement('span');
+      s.className = 'w';
+      s.textContent = w;
+      p.appendChild(s);
+      if (i < words.length - 1) p.appendChild(document.createTextNode(' '));
+      wordEls.push(s);
     });
-    if (window.innerWidth > 980) return;
-    var scroller = document.querySelector(".nav__links");
-    var active = scroller && scroller.querySelector("[aria-current='true']");
-    if (!active) return;
-    var scrollerRect = scroller.getBoundingClientRect();
-    var rect = active.getBoundingClientRect();
-    if (rect.left < scrollerRect.left + 8 || rect.right > scrollerRect.right - 8) {
-      scroller.scrollTo({
-        left: active.offsetLeft - scroller.clientWidth / 2 + active.clientWidth / 2,
-        behavior: "auto"
-      });
+  });
+
+  /* 4) 가로 갤러리: 트랙이 화면보다 긴 만큼 섹션 높이를 늘린다 */
+  var hgal = document.querySelector('[data-hgal]');
+  var hgalTrack = hgal && hgal.querySelector('.hgal__track');
+  var hgalDist = 0;
+  function sizeHgal() {
+    if (!hgal || !hgalTrack) return;
+    if (mobileMQ.matches || reduce) { hgal.style.height = ''; hgalTrack.style.transform = ''; hgalDist = 0; return; }
+    hgalDist = Math.max(0, hgalTrack.scrollWidth - window.innerWidth);
+    hgal.style.height = (window.innerHeight + hgalDist) + 'px';
+  }
+
+  /* 5) 스크롤 연동 값 계산 */
+  var hero = document.querySelector('.hero[data-pin]');
+  var scenes = document.querySelector('[data-scenes]');
+  var zooms = Array.prototype.slice.call(document.querySelectorAll('[data-zoom]'));
+  var progress = document.querySelector('.progress');
+  var nav = document.getElementById('nav');
+  var callbar = document.getElementById('callbar');
+
+  function pinProgress(el) {
+    var r = el.getBoundingClientRect();
+    var total = r.height - window.innerHeight;
+    return total > 0 ? clamp(-r.top / total, 0, 1) : 0;
+  }
+
+  function update() {
+    ticking = false;
+    var vh = window.innerHeight;
+    var doc = document.documentElement;
+    var max = doc.scrollHeight - vh;
+    if (progress) progress.style.setProperty('--p', max > 0 ? (window.scrollY / max).toFixed(4) : 0);
+    if (callbar) callbar.classList.toggle('is-visible', window.scrollY > vh * 0.6);
+    if (reduce) return;
+
+    if (hero) hero.style.setProperty('--hp', pinProgress(hero).toFixed(4));
+
+    if (scenes) {
+      var sp = pinProgress(scenes);
+      scenes.style.setProperty('--sp', sp.toFixed(4));
+      var steps = scenes.querySelectorAll('.scenes__steps li');
+      var pics = scenes.querySelectorAll('.scene');
+      var n = Math.max(steps.length, 1);
+      var idx = Math.min(n - 1, Math.floor(sp * n * 0.999));
+      steps.forEach(function (s, i) { s.classList.toggle('is-active', i === idx); });
+      pics.forEach(function (s, i) { s.classList.toggle('is-active', i === Math.min(idx, pics.length - 1)); });
     }
-  }
 
-  if ("IntersectionObserver" in window && sections.length) {
-    var sectionObserver = new IntersectionObserver(
-      function (entries) {
-        var visible = entries
-          .filter(function (entry) {
-            return entry.isIntersecting;
-          })
-          .sort(function (a, b) {
-            return b.intersectionRatio - a.intersectionRatio;
-          })[0];
-        if (visible) setCurrent(visible.target.id);
-      },
-      { threshold: [0.2, 0.35, 0.55], rootMargin: "-18% 0px -46% 0px" }
-    );
-    sections.forEach(function (section) {
-      sectionObserver.observe(section);
+    if (hgal && hgalTrack && hgalDist > 0) {
+      hgalTrack.style.transform = 'translate3d(' + (-pinProgress(hgal) * hgalDist).toFixed(1) + 'px,0,0)';
+    }
+
+    zooms.forEach(function (z) {
+      var r = z.getBoundingClientRect();
+      var t = clamp((vh - r.top) / (vh + r.height), 0, 1); // 0: 아래에서 들어옴, 1: 위로 나감
+      z.style.setProperty('--zs', (1.18 - t * 0.18).toFixed(4));
+    });
+
+    wordEls.forEach(function (w) {
+      var r = w.getBoundingClientRect();
+      w.classList.toggle('on', r.top < vh * 0.78);
     });
   }
 
-  var parallaxNodes = document.querySelectorAll("[data-parallax]");
-  var allowParallax =
-    !reduce && window.matchMedia("(min-width: 960px) and (pointer: fine)").matches;
   var ticking = false;
+  function request() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+  window.addEventListener('scroll', request, { passive: true });
+  window.addEventListener('resize', function () { sizeHgal(); request(); });
+  window.addEventListener('load', function () { sizeHgal(); request(); });
+  if (reduceMQ.addEventListener) reduceMQ.addEventListener('change', function () { reduce = reduceMQ.matches; sizeHgal(); request(); });
 
-  function onScroll() {
-    if (!allowParallax) return;
-    if (ticking) return;
-    ticking = true;
-    window.requestAnimationFrame(function () {
-      parallaxNodes.forEach(function (node) {
-        var speed = parseFloat(node.getAttribute("data-parallax")) || 0;
-        var parent = node.closest("section") || node.parentElement;
-        var delta = window.scrollY - parent.offsetTop + window.innerHeight * 0.35;
-        var y = Math.round(delta * speed);
-        if (y > 28) y = 28;
-        if (y < -28) y = -28;
-        node.style.transform = "translate3d(0," + y + "px,0)";
-      });
-      ticking = false;
-    });
-  }
-
-  if (allowParallax) {
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-  }
-
-  document.querySelectorAll("[data-reel]").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      var reel = document.getElementById(btn.getAttribute("data-reel"));
-      if (!reel) return;
-      var card = reel.querySelector(".frame");
-      var width = card ? card.getBoundingClientRect().width + 12 : 240;
-      reel.scrollBy({
-        left: width * Number(btn.getAttribute("data-dir")),
-        behavior: reduce ? "auto" : "smooth"
-      });
-    });
+  /* 6) 전후 비교 슬라이더 */
+  document.querySelectorAll('[data-ba]').forEach(function (box) {
+    var range = box.querySelector('.ba__range');
+    if (!range) return;
+    var set = function (v) { box.style.setProperty('--pos', clamp(v, 0, 100) + '%'); };
+    range.addEventListener('input', function () { set(parseFloat(range.value)); });
+    set(parseFloat(range.value));
   });
 
-  document.querySelectorAll("a[href^='#']").forEach(function (link) {
-    link.addEventListener("click", function () {
-      var id = link.getAttribute("href").slice(1);
-      var target = document.getElementById(id);
-      if (!target) return;
-      window.setTimeout(function () {
-        target.focus({ preventScroll: true });
-      }, reduce ? 0 : 450);
-    });
+  /* 7) 숫자 카운트업: 확인된 실제 수치가 있을 때만 쓰는 섹션 */
+  var counters = Array.prototype.slice.call(document.querySelectorAll('[data-count]'));
+  counters.forEach(function (el) {
+    var target = parseFloat(el.getAttribute('data-count'));
+    if (isNaN(target)) { el.textContent = el.getAttribute('data-count'); return; }
+    if (reduce || !('IntersectionObserver' in window)) { el.textContent = target.toLocaleString('ko-KR'); return; }
+    var o = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        o.disconnect();
+        var start = performance.now(), dur = 1400;
+        (function tick(now) {
+          var t = clamp((now - start) / dur, 0, 1);
+          var eased = 1 - Math.pow(1 - t, 3);
+          el.textContent = Math.round(target * eased).toLocaleString('ko-KR');
+          if (t < 1) requestAnimationFrame(tick);
+        })(start);
+      });
+    }, { threshold: 0.4 });
+    o.observe(el);
   });
+
+  sizeHgal();
+  update();
 })();
