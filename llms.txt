@@ -6,7 +6,7 @@
 - 업체명: 한국누수설비 (블로그 이름: 평택누수배관하수구)
 - 전화: 010-3760-3837
 - 출장 지역: 평택 · 송탄 · 안성 · 오산 등
-- 홈페이지: https://sonofkorea.github.io/korea-leak-site/
+- 홈페이지: https://korealeak.shop/
 - 경력: 20년 경력의 누수·하수구 전문
 - 네이버 블로그: https://blog.naver.com/korea_leak_detection
 - 당근 비즈프로필: https://bizprofile.daangn.com/biz_accounts/3949125
@@ -49,8 +49,8 @@
 상담, 방문, 진단, 시공 순서입니다. 전화로 상황을 듣고, 현장에 나가 막힌 곳과 새는 곳을 확인한 뒤, 확인한 내용에 맞춰 뚫거나 고치거나 교체합니다. 도착 시간이나 비용은 통화로 확인합니다.
 
 ## 링크
-- [홈페이지](https://sonofkorea.github.io/korea-leak-site/)
-- [자주 묻는 질문](https://sonofkorea.github.io/korea-leak-site/#faq)
-- [시공 사진](https://sonofkorea.github.io/korea-leak-site/#gallery)
+- [홈페이지](https://korealeak.shop/)
+- [자주 묻는 질문](https://korealeak.shop/#faq)
+- [시공 사진](https://korealeak.shop/#gallery)
 - [네이버 블로그 시공사례](https://blog.naver.com/korea_leak_detection)
 - [당근 비즈프로필](https://bizprofile.daangn.com/biz_accounts/3949125)

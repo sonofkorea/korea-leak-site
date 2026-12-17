@@ -45,4 +45,4 @@ Allow: /
 User-agent: Bingbot
 Allow: /
 
-Sitemap: https://sonofkorea.github.io/korea-leak-site/sitemap.xml
+Sitemap: https://korealeak.shop/sitemap.xml
