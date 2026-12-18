@@ -365,6 +365,8 @@ ol, ul { padding: 0; list-style: none; }
 .footer strong { color: var(--white); }
 .footer a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(255, 255, 255, .3); }
 .footer a:hover { color: var(--white); }
+.footer__biz { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line-dark); font-size: 14px; line-height: 1.7; }
+.footer__biz span { white-space: nowrap; }
 
 .callbar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 55;
